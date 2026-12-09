@@ -218,6 +218,81 @@ html,body{
 .w-num.pts  { left:1424px; width:200px; top:30px; }
 .w-div{ position:absolute; top:21px; width:9px; height:229px; border-radius:5px; background:#fff; }
 .w-div.d1{ left:1103px; } .w-div.d2{ left:1372px; }
+
+/* =====================================================================
+   THEME 2 : PRO  (teal broadcast look)  -  switched from admin
+   ===================================================================== */
+:root{ --teal:#0592aa; --teal-lt:#4dbcd1; --navy:#1b2238; --bar-on:#0b0f1a; }
+body:not([data-theme="pro"]) .pro{ display:none !important; }
+body[data-theme="pro"] #stage, body[data-theme="pro"] #final4-bar{ display:none !important; }
+
+/* ranking table */
+#p-stage{
+  position:absolute; right:24px; bottom:24px; width:520px; background:var(--teal);
+  transform-origin:bottom right; transform:translateX(0) scale(var(--fit,.6));
+  transition:transform .3s ease, opacity .2s ease; z-index:100;
+  font-family:var(--rank-font); color:#fff; user-select:none;
+}
+#p-stage.hidden{ transform:translateX(130%) scale(var(--fit,.6)); opacity:0; pointer-events:none; }
+.p-grid{ display:grid; grid-template-columns:52px 232px 112px 60px 64px; align-items:stretch; }
+.p-head{ height:56px; column-gap:2px; background:var(--teal); }
+.p-head div{ background:#fff; color:var(--navy); font-size:32px; line-height:57px; text-align:center; letter-spacing:.6px; }
+#p-rows{ position:relative; }
+.p-row{ position:absolute; left:0; right:0; height:62px; box-sizing:border-box; font-size:44px; line-height:1;
+  transition:top .35s ease; will-change:top; }
+.p-row > span{ display:flex; align-items:center; justify-content:center; box-sizing:border-box;
+  border-bottom:2px solid rgba(255,255,255,.2); padding-top:2px; white-space:nowrap; }
+.p-row > .p-team, .p-row > .p-status{ background:#fff; color:var(--navy); border-bottom:2px solid #c9d1dc; }
+.p-row > .p-team{ justify-content:flex-start; gap:10px; padding-left:10px; padding-right:6px; min-width:0; overflow:hidden; }
+.p-tname{ flex:1; min-width:0; overflow:hidden; text-overflow:clip; position:relative; top:-1px; }
+.p-status{ gap:5px; }
+.p-status .bar{ width:11px; height:34px; border-radius:2px; background:var(--bar-on); display:block; }
+.p-status .bar.off{ background:var(--teal-lt); } .p-status .bar.kn{ background:#f2994a; }
+.p-miss{ font-weight:400; font-size:34px; letter-spacing:4px; color:#8a93a3; }
+.p-divrow{ text-align:center; line-height:62px !important; font-size:46px; color:#fff; letter-spacing:1px; }
+.p-legend{ height:56px; display:flex; align-items:center; justify-content:center; gap:44px; font-size:30px; letter-spacing:.5px; }
+.p-legend i{ display:inline-block; width:24px; height:24px; margin-right:10px; vertical-align:-4px; }
+.p-legend i.a{ background:var(--bar-on); } .p-legend i.e{ background:var(--teal-lt); }
+
+/* final 4 cards */
+#p-final4{
+  position:absolute; top:118px; left:50%; transform:translateX(-50%) translateY(0);
+  transition:transform .45s cubic-bezier(.16,1,.3,1), opacity .25s ease; z-index:200;
+  font-family:var(--rank-font); color:#fff; user-select:none;
+}
+#p-final4.hidden{ transform:translateX(-50%) translateY(-280px); opacity:0; pointer-events:none; }
+.p-bgmi{ position:absolute; left:0; top:-84px; width:150px; height:auto; filter:drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+.p-f4row{ display:flex; gap:16px; }
+.p-card{ position:relative; width:410px; height:140px; margin-bottom:24px; display:flex; background:var(--teal); box-shadow:0 6px 18px rgba(0,0,0,.28); }
+.p-logo{ width:140px; height:140px; flex-shrink:0; background:#fff; display:flex; align-items:center; justify-content:center; }
+.p-logo img{ width:114px; height:114px; object-fit:contain; display:block; }
+.p-logo .init{ font-size:84px; color:var(--teal); }
+.p-info{ flex:1; min-width:0; position:relative; padding:14px 10px 0; text-align:center; }
+.p-name{ font-size:62px; line-height:60px; white-space:nowrap; overflow:hidden; text-transform:uppercase; }
+.p-finl{ font-size:34px; line-height:36px; letter-spacing:.6px; margin-top:4px; }
+.p-wwcd{ position:absolute; left:50%; bottom:-21px; transform:translateX(-50%); min-width:160px; height:36px; padding:0 18px; box-sizing:border-box;
+  background:#fff; color:var(--navy); font-size:27px; line-height:38px; white-space:nowrap; letter-spacing:.4px; }
+.p-alive{ position:absolute; top:-33px; left:158px; height:33px; padding:0 16px; background:#fff; color:var(--navy);
+  display:flex; align-items:center; gap:10px; font-size:25px; line-height:1; letter-spacing:.5px; }
+.p-alive .bars{ display:flex; gap:6px; }
+.p-alive .bar{ width:22px; height:11px; border-radius:6px; background:#4b5160; display:block; }
+.p-alive .bar.off{ background:var(--teal-lt); } .p-alive .bar.kn{ background:#f2994a; }
+
+/* elimination popup */
+#p-elim{
+  position:absolute; left:50%; bottom:130px; width:660px; height:150px; background:var(--teal);
+  font-family:var(--rank-font); color:#fff; z-index:300; pointer-events:none; box-shadow:0 8px 22px rgba(0,0,0,.3);
+  opacity:0; transform:translate(-50%,50px); transition:transform .5s cubic-bezier(.16,1,.3,1), opacity .35s ease;
+}
+#p-elim.show{ opacity:1; transform:translate(-50%,0); }
+.pe-logo{ position:absolute; left:10px; top:10px; width:130px; height:130px; background:#fff; display:flex; align-items:center; justify-content:center; }
+.pe-logo img{ width:108px; height:108px; object-fit:contain; display:block; }
+.pe-logo .init{ font-size:84px; color:var(--teal); }
+.pe-name{ position:absolute; left:158px; right:22px; top:0; height:150px; line-height:158px; text-align:center;
+  font-size:92px; white-space:nowrap; overflow:hidden; text-transform:uppercase; }
+.pe-tag{ position:absolute; left:280px; width:250px; height:46px; background:#fff; color:var(--navy);
+  font-size:36px; line-height:49px; text-align:center; letter-spacing:.8px; text-transform:uppercase; }
+.pe-tag.t{ top:-24px; } .pe-tag.b{ bottom:-24px; }
 </style>
 </head>
 <body>
@@ -236,6 +311,20 @@ html,body{
 
   <!-- 2. Final 4 bar -->
   <div id="final4-bar" class="hidden"></div>
+
+  <!-- THEME 2 (PRO): ranking table, final 4 cards, elimination popup -->
+  <div id="p-stage" class="pro">
+    <div class="p-head p-grid"><div>#</div><div>TEAM NAME</div><div>STATUS</div><div>FIN</div><div>PTS</div></div>
+    <div id="p-rows"></div>
+    <div class="p-legend"><span><i class="a"></i>ALIVE</span><span><i class="e"></i>ELIMINATED</span></div>
+  </div>
+  <div id="p-final4" class="pro hidden"><img class="p-bgmi" id="pBgmi" alt=""><div class="p-f4row" id="pF4Row"></div></div>
+  <div id="p-elim" class="pro">
+    <div class="pe-logo" id="peLogo"></div>
+    <div class="pe-name" id="peName" data-fit data-min="40"></div>
+    <div class="pe-tag t">ELIMINATED</div>
+    <div class="pe-tag b" id="peFin">FINISHES: 0</div>
+  </div>
 
   <!-- 3. WWCD screen -->
   <div id="winner-overlay" class="hidden">
@@ -283,6 +372,21 @@ const rowsEl = document.getElementById('rows');
 const emptyMsg = document.getElementById('emptyMsg');
 const final4BarEl = document.getElementById('final4-bar');
 const winnerOverlayEl = document.getElementById('winner-overlay');
+const pStageEl = document.getElementById('p-stage');
+const pRowsEl = document.getElementById('p-rows');
+const pFinal4El = document.getElementById('p-final4');
+const pF4RowEl = document.getElementById('pF4Row');
+const pElimEl = document.getElementById('p-elim');
+document.getElementById('pBgmi').src = document.querySelector('.w-bgmi').src;   // reuse the BGMI logo, no duplicate base64
+
+/* theme: 'classic' (default) or 'pro'. Set from admin (meta.theme); &theme=pro in the URL is only the starting value. */
+let theme = 'classic';
+let lastVal = null;
+function applyTheme(v) {
+  theme = (v === 'pro') ? 'pro' : 'classic';
+  document.body.dataset.theme = theme;
+}
+applyTheme(new URLSearchParams(location.search).get('theme'));
 
 let autoFinal4Enabled = true;
 
@@ -356,10 +460,11 @@ function fillRow(el, t, i) {
 const _sc = parseFloat(new URLSearchParams(location.search).get('scale'));
 const PANEL_SCALE = (_sc > 0 && _sc <= 2) ? _sc : 0.6;
 function fitStage() {
-  const h = stageEl.offsetHeight;
+  const el = theme === 'pro' ? pStageEl : stageEl;
+  const h = el.offsetHeight;
   if (!h) return;
   /* never taller than the canvas, even with a full lobby */
-  stageEl.style.setProperty('--fit', Math.min(PANEL_SCALE, (CH - 48) / h).toFixed(4));
+  el.style.setProperty('--fit', Math.min(PANEL_SCALE, (CH - 48) / h).toFixed(4));
 }
 
 function renderSidebar(teams) {
@@ -393,6 +498,85 @@ function renderFinal4HUD(aliveTeams, rankOf) {
     </div>`).join('');
   final4BarEl.innerHTML = `<div class="f4-title">FINAL 4</div><div class="f4-row">${cards}</div>`;
   fitNames(final4BarEl);
+}
+
+/* ---------- THEME 2 (PRO) renderers ---------- */
+const P_ROW = 62;
+function barsHtml(alive, knocked) {
+  const a = Math.min(4, Math.max(0, alive)), k = Math.min(4 - a, Math.max(0, knocked));
+  const c = [];
+  if (a === 0 && k === 0) { for (let i = 0; i < 4; i++) c.push('off'); }
+  else {
+    for (let i = 0; i < a; i++) c.push('on');
+    for (let i = 0; i < k; i++) c.push('kn');
+    while (c.length < 4) c.push('off');
+  }
+  return c.map(x => `<i class="bar ${x}"></i>`).join('');
+}
+function proRowHtml(t, rank) {
+  const logo = t.logo ? `<img class="team-logo" src="${t.logo}" alt="">` : `<span class="team-logo blank"></span>`;
+  return `
+    <span class="p-rank">${rank}</span>
+    <span class="p-team">${logo}<span class="p-tname" data-fit data-min="22">${escapeHtml(t.name)}</span></span>
+    <span class="p-status">${t.miss ? '<b class="p-miss">MISS</b>' : barsHtml(t.alive, t.knocked || 0)}</span>
+    <span class="p-fin">${t.kills}</span>
+    <span class="p-pts">${t.total}</span>`;
+}
+/* alive teams first, then an ELIMINATED divider, then the out teams (numbering continues) */
+function renderProRank(teams) {
+  const live = teams.filter(t => !isOut(t)), out = teams.filter(isOut);
+  const items = live.map(t => ({ t }));
+  if (out.length) items.push({ div: true });
+  out.forEach(t => items.push({ t }));
+  pRowsEl.style.height = (items.length * P_ROW) + 'px';
+  const seen = new Set(); let rank = 0;
+  items.forEach((it, i) => {
+    const key = it.div ? '__div' : it.t.key;
+    seen.add(key);
+    let el = pRowsEl.querySelector(`[data-key="${key}"]`);
+    if (!el) { el = document.createElement('div'); el.dataset.key = key; pRowsEl.appendChild(el); }
+    el.style.top = (i * P_ROW) + 'px';
+    if (it.div) { el.className = 'p-row p-divrow'; el.textContent = 'ELIMINATED'; }
+    else { rank++; el.className = 'p-row p-grid'; el.innerHTML = proRowHtml(it.t, rank); }
+  });
+  pRowsEl.querySelectorAll('.p-row').forEach(el => { if (!seen.has(el.dataset.key)) el.remove(); });
+  fitNames(pRowsEl);
+  fitStage();
+}
+function renderProFinal4(aliveTeams) {
+  pF4RowEl.innerHTML = aliveTeams.map(t => `
+    <div class="p-card">
+      <div class="p-alive"><span>ALIVE</span><span class="bars">${barsHtml(t.alive, t.knocked || 0)}</span></div>
+      <div class="p-logo">${t.logo ? `<img src="${t.logo}" alt="">` : `<span class="init">${escapeHtml((t.name || '?').trim().charAt(0).toUpperCase())}</span>`}</div>
+      <div class="p-info">
+        <div class="p-name" data-fit data-min="28">${escapeHtml(t.name)}</div>
+        <div class="p-finl">Finishes: ${t.kills}</div>
+        ${t.wwcd !== null ? `<div class="p-wwcd">WWCD: ${t.wwcd}%</div>` : ''}
+      </div>
+    </div>`).join('');
+  fitNames(pF4RowEl);
+}
+
+/* elimination popup (queued, 4.5s each) - Pro theme only */
+let elimQueue = [], elimBusy = false, prevOut = null;
+function clearElim() { elimQueue.length = 0; pElimEl.classList.remove('show'); }
+function runElim() {
+  if (elimBusy || !elimQueue.length) return;
+  if (winnerShown || theme !== 'pro') { elimQueue.length = 0; return; }
+  const t = elimQueue.shift();
+  elimBusy = true;
+  document.getElementById('peLogo').innerHTML = t.logo
+    ? `<img src="${t.logo}" alt="">`
+    : `<span class="init">${escapeHtml((t.name || '?').trim().charAt(0).toUpperCase())}</span>`;
+  const nameEl = document.getElementById('peName');
+  nameEl.textContent = t.name;
+  document.getElementById('peFin').textContent = 'FINISHES: ' + t.kills;
+  fitText(nameEl, 40);
+  pElimEl.classList.add('show');
+  setTimeout(() => {
+    pElimEl.classList.remove('show');
+    setTimeout(() => { elimBusy = false; runElim(); }, 550);
+  }, 4500);
 }
 
 /* ---------- WWCD screen ---------- */
@@ -453,6 +637,7 @@ function hideWinnerScreen() {
 }
 
 function showEmpty(msg) {
+  pStageEl.classList.add('hidden');
   rowsEl.querySelectorAll('.row').forEach(el => el.remove());
   rowsEl.style.height = 'auto';
   emptyMsg.textContent = msg;
@@ -468,10 +653,12 @@ if (!tid || !rid || !mid || !setId) {
   metaRef(tid, rid, mid, setId).on('value', snap => {
     const meta = snap.val() || {};
     if (meta.autoFinal4 !== undefined) autoFinal4Enabled = Boolean(meta.autoFinal4);
+    if (meta.theme !== undefined) applyTheme(meta.theme);
+    if (lastVal) render();
   });
 
-  teamsRef(tid, rid, mid, setId).on('value', snap => {
-    const val = snap.val();
+  function render() {
+    const val = lastVal;
     if (!val) { showEmpty('No teams yet'); return; }
 
     const teams = Object.entries(val).map(([key, t]) => {
@@ -488,7 +675,8 @@ if (!tid || !rid || !mid || !setId) {
         kills,
         total: pp + kills,
         miss: isMiss(t),
-        isAlive: alive > 0
+        isAlive: alive > 0,
+        wwcd: (t.wwcd === undefined || t.wwcd === null || t.wwcd === '' || isNaN(Number(t.wwcd))) ? null : Number(t.wwcd)
       };
     });
 
@@ -496,27 +684,54 @@ if (!tid || !rid || !mid || !setId) {
     const rankOf = new Map(teams.map((t, i) => [t.key, i + 1]));
     const aliveTeams = teams.filter(t => t.isAlive);
 
+    /* Pro theme: pop an ELIMINATED card when a team goes from in -> out (never on first load) */
+    const nowOut = {};
+    teams.forEach(t => { nowOut[t.key] = isOut(t); });
+    if (prevOut) teams.forEach(t => { if (nowOut[t.key] && prevOut[t.key] === false && !t.miss) elimQueue.push(t); });
+    prevOut = nowOut;
+
     // 1. EXACTLY 1 TEAM ALIVE -> WWCD SCREEN
     if (aliveTeams.length === 1 && teams.length > 1) {
       stageEl.classList.add('hidden');
       final4BarEl.classList.add('hidden');
+      pStageEl.classList.add('hidden');
+      pFinal4El.classList.add('hidden');
+      clearElim();
       triggerWinnerScreen(aliveTeams[0], 1, teams.length);   // the match winner is always #1
     }
     // 2. 2 TO 4 TEAMS ALIVE -> FINAL 4 BAR
     else if (autoFinal4Enabled && aliveTeams.length <= 4 && aliveTeams.length > 1) {
       hideWinnerScreen();
       stageEl.classList.add('hidden');
-      final4BarEl.classList.remove('hidden');
-      renderFinal4HUD(aliveTeams, rankOf);
+      pStageEl.classList.add('hidden');
+      if (theme === 'pro') {
+        final4BarEl.classList.add('hidden');
+        pFinal4El.classList.remove('hidden');
+        renderProFinal4(aliveTeams);
+      } else {
+        pFinal4El.classList.add('hidden');
+        final4BarEl.classList.remove('hidden');
+        renderFinal4HUD(aliveTeams, rankOf);
+      }
     }
     // 3. MORE THAN 4 TEAMS ALIVE -> FULL RANKING PANEL
     else {
       hideWinnerScreen();
       final4BarEl.classList.add('hidden');
-      stageEl.classList.remove('hidden');
-      renderSidebar(teams);
+      pFinal4El.classList.add('hidden');
+      if (theme === 'pro') {
+        stageEl.classList.add('hidden');
+        pStageEl.classList.remove('hidden');
+        renderProRank(teams);
+      } else {
+        pStageEl.classList.add('hidden');
+        stageEl.classList.remove('hidden');
+        renderSidebar(teams);
+      }
     }
-  });
+    runElim();
+  }
+  teamsRef(tid, rid, mid, setId).on('value', snap => { lastVal = snap.val(); render(); });
 }
 
 function escapeHtml(s) {
