@@ -38,10 +38,10 @@ html,body{
 
 /* ---------- 1. LIVE RANKING PANEL ---------- */
 #stage{
-  position:absolute; top:20px; left:20px;
+  position:absolute; right:24px; bottom:24px;          /* bottom-right corner */
   width:var(--panel-w);
-  transform-origin:top left;
-  transform:translateX(0) scale(var(--fit,1));
+  transform-origin:bottom right;
+  transform:translateX(0) scale(var(--fit,.6));
   transition:transform .3s ease, opacity .2s ease;
   z-index:100;
   font-family:var(--rank-font);
@@ -49,7 +49,7 @@ html,body{
   user-select:none;
 }
 #stage.hidden{
-  transform:translateX(-130%) scale(var(--fit,1));
+  transform:translateX(130%) scale(var(--fit,.6));
   opacity:0; pointer-events:none;
 }
 .title{
@@ -351,11 +351,15 @@ function fillRow(el, t, i) {
   fitNames(el);
 }
 
-/* Scale the ranking panel down so a full lobby still fits the 1080 canvas height */
+/* Ranking panel size: small by default, bottom-right corner.
+   Change it per source with  &scale=0.5  (smaller)  or  &scale=0.8  (bigger) on the URL. */
+const _sc = parseFloat(new URLSearchParams(location.search).get('scale'));
+const PANEL_SCALE = (_sc > 0 && _sc <= 2) ? _sc : 0.6;
 function fitStage() {
   const h = stageEl.offsetHeight;
   if (!h) return;
-  stageEl.style.setProperty('--fit', Math.min(1, (CH - 40) / h).toFixed(4));
+  /* never taller than the canvas, even with a full lobby */
+  stageEl.style.setProperty('--fit', Math.min(PANEL_SCALE, (CH - 48) / h).toFixed(4));
 }
 
 function renderSidebar(teams) {
