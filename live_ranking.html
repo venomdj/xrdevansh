@@ -256,12 +256,12 @@ body[data-theme="pro"] #stage, body[data-theme="pro"] #final4-bar{ display:none 
 
 /* final 4 cards */
 #p-final4{
-  position:absolute; top:118px; left:50%; transform:translateX(-50%) translateY(0);
+  position:absolute; top:70px; left:50%; transform-origin:top center;
+  transform:translateX(-50%) translateY(0) scale(var(--ps,.6));
   transition:transform .45s cubic-bezier(.16,1,.3,1), opacity .25s ease; z-index:200;
   font-family:var(--rank-font); color:#fff; user-select:none;
 }
-#p-final4.hidden{ transform:translateX(-50%) translateY(-280px); opacity:0; pointer-events:none; }
-.p-bgmi{ position:absolute; left:0; top:-84px; width:150px; height:auto; filter:drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+#p-final4.hidden{ transform:translateX(-50%) translateY(-320px) scale(var(--ps,.6)); opacity:0; pointer-events:none; }
 .p-f4row{ display:flex; gap:16px; }
 .p-card{ position:relative; width:410px; height:140px; margin-bottom:24px; display:flex; background:var(--teal); box-shadow:0 6px 18px rgba(0,0,0,.28); }
 .p-logo{ width:140px; height:140px; flex-shrink:0; background:#fff; display:flex; align-items:center; justify-content:center; }
@@ -280,16 +280,16 @@ body[data-theme="pro"] #stage, body[data-theme="pro"] #final4-bar{ display:none 
 
 /* elimination popup */
 #p-elim{
-  position:absolute; left:50%; bottom:130px; width:660px; height:150px; background:var(--teal);
+  position:absolute; left:50%; bottom:48px; width:660px; height:150px; background:var(--teal); transform-origin:bottom center;
   font-family:var(--rank-font); color:#fff; z-index:300; pointer-events:none; box-shadow:0 8px 22px rgba(0,0,0,.3);
-  opacity:0; transform:translate(-50%,50px); transition:transform .5s cubic-bezier(.16,1,.3,1), opacity .35s ease;
+  opacity:0; transform:translate(-50%,50px) scale(var(--ps,.6)); transition:transform .5s cubic-bezier(.16,1,.3,1), opacity .35s ease;
 }
-#p-elim.show{ opacity:1; transform:translate(-50%,0); }
+#p-elim.show{ opacity:1; transform:translate(-50%,0) scale(var(--ps,.6)); }
 .pe-logo{ position:absolute; left:10px; top:10px; width:130px; height:130px; background:#fff; display:flex; align-items:center; justify-content:center; }
 .pe-logo img{ width:108px; height:108px; object-fit:contain; display:block; }
 .pe-logo .init{ font-size:84px; color:var(--teal); }
-.pe-name{ position:absolute; left:158px; right:22px; top:0; height:150px; line-height:158px; text-align:center;
-  font-size:92px; white-space:nowrap; overflow:hidden; text-transform:uppercase; }
+.pe-name{ position:absolute; left:158px; right:22px; top:0; height:150px; line-height:154px; text-align:center;
+  font-size:76px; white-space:nowrap; overflow:hidden; text-transform:uppercase; }
 .pe-tag{ position:absolute; left:280px; width:250px; height:46px; background:#fff; color:var(--navy);
   font-size:36px; line-height:49px; text-align:center; letter-spacing:.8px; text-transform:uppercase; }
 .pe-tag.t{ top:-24px; } .pe-tag.b{ bottom:-24px; }
@@ -318,7 +318,7 @@ body[data-theme="pro"] #stage, body[data-theme="pro"] #final4-bar{ display:none 
     <div id="p-rows"></div>
     <div class="p-legend"><span><i class="a"></i>ALIVE</span><span><i class="e"></i>ELIMINATED</span></div>
   </div>
-  <div id="p-final4" class="pro hidden"><img class="p-bgmi" id="pBgmi" alt=""><div class="p-f4row" id="pF4Row"></div></div>
+  <div id="p-final4" class="pro hidden"><div class="p-f4row" id="pF4Row"></div></div>
   <div id="p-elim" class="pro">
     <div class="pe-logo" id="peLogo"></div>
     <div class="pe-name" id="peName" data-fit data-min="40"></div>
@@ -377,7 +377,6 @@ const pRowsEl = document.getElementById('p-rows');
 const pFinal4El = document.getElementById('p-final4');
 const pF4RowEl = document.getElementById('pF4Row');
 const pElimEl = document.getElementById('p-elim');
-document.getElementById('pBgmi').src = document.querySelector('.w-bgmi').src;   // reuse the BGMI logo, no duplicate base64
 
 /* theme: 'classic' (default) or 'pro'. Set from admin (meta.theme); &theme=pro in the URL is only the starting value. */
 let theme = 'classic';
@@ -459,6 +458,7 @@ function fillRow(el, t, i) {
    Change it per source with  &scale=0.5  (smaller)  or  &scale=0.8  (bigger) on the URL. */
 const _sc = parseFloat(new URLSearchParams(location.search).get('scale'));
 const PANEL_SCALE = (_sc > 0 && _sc <= 2) ? _sc : 0.6;
+document.documentElement.style.setProperty('--ps', PANEL_SCALE);   // Pro final-4 + elimination popup follow the same &scale=
 function fitStage() {
   const el = theme === 'pro' ? pStageEl : stageEl;
   const h = el.offsetHeight;
