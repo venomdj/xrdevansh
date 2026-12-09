@@ -33,9 +33,12 @@ body{
   background: radial-gradient(1200px 600px at 50% -10%, #14202a 0%, var(--bg) 55%);
   color: var(--ink);
   font-family: var(--font-body);
+  margin: 0;
+  min-height: 100vh;
 }
 
-a{ color: var(--accent); }
+a{ color: var(--accent); text-decoration: none; }
+a:hover{ text-decoration: underline; }
 
 input, select, textarea{
   background: var(--bg-elevated);
@@ -46,6 +49,7 @@ input, select, textarea{
   font-family: var(--font-body);
   font-size: 13px;
   outline: none;
+  transition: border-color .15s, box-shadow .15s;
 }
 input:focus{ border-color: var(--accent); box-shadow: 0 0 0 2px rgba(23,201,209,.15); }
 
@@ -75,5 +79,11 @@ button.danger{
   border-color: #8f241e;
   color: #fff;
 }
+
+/* Scrollbar styling */
+::-webkit-scrollbar{ width: 6px; height: 6px; }
+::-webkit-scrollbar-track{ background: var(--bg); }
+::-webkit-scrollbar-thumb{ background: var(--line); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover{ background: var(--ink-dim); }
 
 ::selection{ background: rgba(23,201,209,.35); }
