@@ -74,12 +74,13 @@ h1{ font-family:var(--font-display); font-size:28px; font-weight:700; margin:2px
 .team-card{
   background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
   padding:16px 18px; margin-bottom:14px; position:relative; overflow:hidden;
+  transition: border-color .2s, box-shadow .2s;
 }
 .team-card::before{
   content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--success);
 }
 .team-card.eliminated::before{ background:var(--danger); }
-.team-card.eliminated{ background:linear-gradient(90deg, rgba(239,68,68,.08), transparent 40%), var(--bg-panel); }
+.team-card.eliminated{ background:linear-gradient(90deg, rgba(239,68,68,.08), transparent 40%), var(--bg-panel); opacity:0.85; }
 
 .card-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .rank-chip{
@@ -135,6 +136,13 @@ h1{ font-family:var(--font-display); font-size:28px; font-weight:700; margin:2px
 .stepper{ display:flex; align-items:center; gap:6px; }
 .stepper button{ padding:4px 10px; font-size:15px; line-height:1; }
 .stepper input{ width:44px; text-align:center; font-family:var(--font-mono); font-weight:700; }
+
+.quick-kills{ display:flex; gap:4px; align-items:center; margin-left:6px; }
+.quick-kill-btn{
+  background:rgba(255,176,46,0.15); border:1px solid var(--accent-2); color:var(--accent-2);
+  padding:3px 8px; font-size:11px; font-family:var(--font-mono); font-weight:700; border-radius:4px; cursor:pointer;
+}
+.quick-kill-btn:hover{ background:var(--accent-2); color:#000; }
 
 .card-mid{ display:flex; align-items:center; gap:22px; margin-top:12px; flex-wrap:wrap; }
 .field-label{ font-family:var(--font-mono); font-size:10px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
@@ -243,9 +251,9 @@ h1{ font-family:var(--font-display); font-size:28px; font-weight:700; margin:2px
     <div class="auto-row">
       <div>
         <b>Auto-Show Final 4</b>
-        <p>Swaps live ranking to final teams at ≤4 alive</p>
+        <p>Swaps live ranking to top horizontal bar at ≤4 alive</p>
       </div>
-      <label class="switch"><input type="checkbox" id="autoFinal4"><span class="slider"></span></label>
+      <label class="switch"><input type="checkbox" id="autoFinal4" checked><span class="slider"></span></label>
     </div>
     <div class="auto-row">
       <div>
@@ -277,12 +285,34 @@ function flash(msg) {
   setTimeout(() => statusEl.textContent = '', 1500);
 }
 
+function getUrlIds() {
+  const p = new URLSearchParams(window.location.search);
+  return {
+    tid: p.get('tid') || '',
+    rid: p.get('rid') || '',
+    mid: p.get('mid') || '',
+    setId: p.get('setId') || ''
+  };
+}
+
+function teamsRef(tid, rid, mid, setId) {
+  return db.ref(`${setPath(tid, rid, mid, setId)}/teams`);
+}
+
+function metaRef(tid, rid, mid, setId) {
+  return db.ref(`${setPath(tid, rid, mid, setId)}/meta`);
+}
+
 (function prefill() {
   const ids = getUrlIds();
   if (ids.tid) document.getElementById('tid').value = ids.tid;
   if (ids.rid) document.getElementById('rid').value = ids.rid;
   if (ids.mid) document.getElementById('mid').value = ids.mid;
   if (ids.setId) document.getElementById('setId').value = ids.setId;
+  if (ids.tid && ids.rid && ids.mid && ids.setId) {
+    current = ids;
+    connect();
+  }
 })();
 
 document.getElementById('loadBtn').onclick = () => {
@@ -313,11 +343,17 @@ function connect() {
     renderTeams();
   });
 
-  metaRef(tid, rid, mid, setId).once('value').then(snap => {
-    const meta = snap.val();
-    if (meta && meta.matchLabel) {
+  metaRef(tid, rid, mid, setId).on('value', snap => {
+    const meta = snap.val() || {};
+    if (meta.matchLabel) {
       document.getElementById('matchLabel').value = meta.matchLabel;
       document.getElementById('matchTitle').textContent = meta.matchLabel;
+    }
+    if (meta.autoFinal4 !== undefined) {
+      document.getElementById('autoFinal4').checked = Boolean(meta.autoFinal4);
+    }
+    if (meta.autoEndMatch !== undefined) {
+      document.getElementById('autoEndMatch').checked = Boolean(meta.autoEndMatch);
     }
   });
 }
@@ -343,8 +379,6 @@ function renderTeams() {
     return true;
   });
 
-  // Display cards in slot order (matches your printed slot list) —
-  // teams without a slot set yet fall to the end.
   entries.sort((a, b) => {
     const sa = a[1].slot, sb = b[1].slot;
     const na = sa === undefined || sa === null || sa === '' ? Infinity : parseFloat(sa);
@@ -355,7 +389,6 @@ function renderTeams() {
     return na - nb;
   });
 
-  // stats (computed from ALL teams, not filtered)
   const allArr = Object.values(allTeams);
   const teamsCount = allArr.length;
   const aliveCount = allArr.filter(t => Number(t.alive ?? 0) > 0).length;
@@ -373,7 +406,6 @@ function renderTeams() {
     return;
   }
 
-  // sort by total desc for rank chip
   const sorted = [...entries].sort((a, b) => {
     const ta = Number(a[1].placementPoints ?? 0) + Number(a[1].kills ?? 0);
     const tb = Number(b[1].placementPoints ?? 0) + Number(b[1].kills ?? 0);
@@ -392,7 +424,7 @@ function renderTeams() {
     <div class="team-card ${isElim ? 'eliminated' : ''}" data-key="${key}">
       <div class="card-top">
         <span class="rank-chip" title="Current live rank">#${rankMap[key]}</span>
-        <span class="slot-badge" title="Fixed slot number (matches your printed slot list)">
+        <span class="slot-badge" title="Slot number">
           <input value="${escapeAttr(t.slot ?? '')}" data-field="slot" placeholder="—">
         </span>
         <label class="logo-upload" title="Upload team logo">
@@ -410,7 +442,7 @@ function renderTeams() {
       </div>
       <div class="card-mid">
         <div>
-          <div class="field-label">Alive</div>
+          <div class="field-label">Alive Players</div>
           <div class="stepper">
             <button class="ghost step" data-field="alive" data-delta="-1">-</button>
             <input data-field="alive" value="${alive}">
@@ -423,6 +455,10 @@ function renderTeams() {
             <button class="ghost step" data-field="kills" data-delta="-1">-</button>
             <input data-field="kills" value="${kills}">
             <button class="ghost step" data-field="kills" data-delta="1">+</button>
+            <div class="quick-kills">
+              <button class="quick-kill-btn" data-addkill="1">+1</button>
+              <button class="quick-kill-btn" data-addkill="2">+2</button>
+            </div>
           </div>
         </div>
         <div>
@@ -447,14 +483,38 @@ function renderTeams() {
   container.querySelectorAll('button.step').forEach(btn => {
     btn.addEventListener('click', () => onStep(btn));
   });
+  container.querySelectorAll('button[data-addkill]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const delta = Number(btn.dataset.addkill);
+      const key = rowKey(btn);
+      onQuickKill(key, delta);
+    });
+  });
   container.querySelectorAll('[data-action="eliminate-toggle"]').forEach(btn => {
     btn.addEventListener('click', () => onEliminateToggle(btn));
+  });
+  container.querySelectorAll('[data-action="restore"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = rowKey(btn);
+      const { tid, rid, mid, setId } = current;
+      teamsRef(tid, rid, mid, setId).child(key).update({ alive: 4 });
+    });
   });
   container.querySelectorAll('[data-action="remove"]').forEach(btn => {
     btn.addEventListener('click', () => onRemove(btn));
   });
   container.querySelectorAll('[data-action="upload-logo"]').forEach(inp => {
     inp.addEventListener('change', () => onLogoUpload(inp));
+  });
+}
+
+function onQuickKill(key, delta) {
+  const { tid, rid, mid, setId } = current;
+  const ref = teamsRef(tid, rid, mid, setId).child(key).child('kills');
+  ref.once('value').then(snap => {
+    const newVal = Math.max(0, Number(snap.val() || 0) + delta);
+    ref.set(newVal);
+    flash(`+${delta} Kill!`);
   });
 }
 
@@ -474,9 +534,6 @@ function onLogoUpload(inp) {
     .finally(() => { spinner.style.display = 'none'; });
 }
 
-// Resizes an image file down to maxW x maxH (cropped to square) and returns
-// a compressed JPEG data URL — small enough to store directly in the
-// Realtime Database, so no Firebase Storage / Blaze plan is required.
 function resizeImageToDataUrl(file, maxW, maxH, quality) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -545,7 +602,7 @@ document.getElementById('addTeamBtn').onclick = () => {
   const { tid, rid, mid, setId } = current;
   const name = prompt('Team name?', 'New Team');
   if (!name) return;
-  teamsRef(tid, rid, mid, setId).push({ name, alive: 4, kills: 0, placementPoints: 0 });
+  teamsRef(tid, rid, mid, setId).push({ name, alive: 4, kills: 0, placementPoints: 0, slot: '' });
 };
 
 document.getElementById('resetBtn').onclick = () => {
@@ -573,7 +630,6 @@ document.getElementById('setLabelBtn').onclick = () => {
   flash('Label set');
 };
 
-// Smart automation toggles — persisted to meta, logic left simple/off by default.
 document.getElementById('autoFinal4').addEventListener('change', e => {
   if (!current) return;
   const { tid, rid, mid, setId } = current;
