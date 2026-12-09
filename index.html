@@ -1,13 +1,275 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>bgmi</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>XR Devansh · BGMI Live Ranking</title>
+<meta name="description" content="Live ranking overlay and control room for BGMI tournaments." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b1016'/%3E%3Cpath d='M22 70V30l28 26 28-26v40' stroke='%2317c9d1' stroke-width='9' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1016;--panel:#131a22;--panel-2:#182029;--elev:#1c242e;--line:#232d38;
+  --ink:#eef2f6;--dim:#8291a3;
+  --accent:#17c9d1;--accent-2:#ffb02e;--gold:#ffd23f;--danger:#ef4444;--success:#33c766;
+  --r:10px;--rs:6px;
+  --display:'Rajdhani',system-ui,sans-serif;
+  --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  background-image:radial-gradient(900px 400px at 85% -5%,rgba(23,201,209,.10),transparent 60%)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{font:700 24px var(--display);letter-spacing:.5px}
+.brand b{color:var(--accent)}
+nav{display:flex;gap:6px}
+nav a{padding:8px 14px;border-radius:var(--rs);color:var(--dim);font-weight:600}
+nav a:hover{color:var(--ink);background:var(--panel)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:var(--rs);border:1px solid var(--line);
+  background:var(--panel-2);color:var(--ink);font:600 15px var(--body);cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#04181a}
+.btn.primary:hover{background:#3ad9e0}
+.btn.sm{padding:7px 12px;font-size:14px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:48px 0 64px}
+h1{font:700 clamp(40px,6vw,68px)/1 var(--display);margin:0 0 16px;letter-spacing:.5px}
+.lead{color:var(--dim);font-size:18px;max-width:46ch;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+/* demo board */
+.board{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.board-head{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 12px;font:600 14px var(--mono);color:var(--dim)}
+.live{color:var(--danger);display:flex;align-items:center;gap:7px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--danger);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.rows{position:relative;height:300px}
+.row{position:absolute;left:0;right:0;height:50px;display:grid;grid-template-columns:34px 1fr 64px 56px;align-items:center;gap:10px;
+  padding:0 12px;background:var(--panel-2);border-radius:var(--rs);transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+.row .pos{font:700 22px var(--display);color:var(--dim)}
+.row:first-child .pos{color:var(--gold)}
+.row .name{font:700 20px var(--display)}
+.row .alive{display:flex;gap:3px}
+.row .alive i{width:8px;height:18px;border-radius:2px;background:var(--success)}
+.row .alive i.off{background:var(--danger-dim,#7a2323)}
+.row .pts{font:700 22px var(--display);text-align:right;color:var(--accent-2)}
+.row.bump{background:var(--elev);box-shadow:inset 3px 0 var(--accent)}
+section{padding:36px 0;border-top:1px solid var(--line)}
+h2{font:700 32px var(--display);margin:0 0 6px}
+.sub{color:var(--dim);margin:0 0 24px;max-width:62ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+input[type=text]{width:100%;padding:11px 12px;border-radius:var(--rs);border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px var(--body)}
+input[type=text]:focus{border-color:var(--accent);outline:none}
+.links{display:grid;gap:14px}
+.link{display:grid;grid-template-columns:130px 1fr auto auto;gap:10px;align-items:center}
+.link strong{font:700 18px var(--display)}
+.link input{font-family:var(--mono);font-size:13px;color:var(--accent)}
+.hint{font-size:13px;color:var(--dim);margin:14px 0 0}
+.preview{margin-top:20px;display:none}
+.preview.on{display:block}
+.frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--rs);overflow:hidden;border:1px solid var(--line);
+  background:repeating-conic-gradient(#10171f 0 25%,#0c1218 0 50%) 0 0/24px 24px}
+.frame iframe{position:absolute;top:0;left:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+.two{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steps li label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:10px;border-radius:var(--rs);color:var(--ink);font-size:15px;cursor:pointer}
+.steps li label:hover{background:var(--panel-2)}
+.steps input{margin-top:5px;accent-color:var(--accent)}
+.steps input:checked+span{color:var(--dim);text-decoration:line-through}
+.steps code,.sub code{font-family:var(--mono);font-size:13px;background:var(--bg);padding:1px 6px;border-radius:4px;color:var(--accent)}
+.status{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.status li{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--panel-2);border-radius:var(--rs)}
+.dot{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--mono);color:var(--dim)}
+.dot::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.dot.ok{color:var(--success)}.dot.ok::before{background:var(--success)}
+.dot.bad{color:var(--danger)}.dot.bad::before{background:var(--danger)}
+footer{padding:28px 0 48px;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:860px){
+  .hero,.two{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr 1fr}
+  .link{grid-template-columns:1fr auto auto}
+  .link strong{grid-column:1/-1}
+  .link input{grid-column:1/2}
+}
+@media(prefers-reduced-motion:reduce){.row{transition:none}.live::before{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./">XR<b>DEVANSH</b></a>
+    <nav aria-label="Main"><a href="#links">Overlay links</a><a href="#setup">OBS setup</a><a href="admin.html">Admin</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Live ranking for your BGMI tournament</h1>
+      <p class="lead">Run the match from the control room, and the overlay in OBS updates the moment a team is knocked out or gets a kill.</p>
+      <div class="cta">
+        <a class="btn primary" href="admin.html">Open control room</a>
+        <a class="btn" href="live_ranking.html">View live overlay</a>
+        <a class="btn" href="#links">Build overlay link</a>
+      </div>
+    </div>
+    <div class="board" aria-label="Sample leaderboard, not real data">
+      <div class="board-head"><span class="live">SAMPLE MATCH</span><span id="demoAlive">0 teams alive</span></div>
+      <div class="rows" id="rows"></div>
+    </div>
+  </div>
+
+  <section id="links">
+    <h2>Overlay link builder</h2>
+    <p class="sub">Use the same IDs you enter in the control room. The links below carry them as <code>tid</code>, <code>rid</code>, <code>mid</code> and <code>setId</code>, so the overlay opens on the right match.</p>
+    <div class="card">
+      <div class="fields">
+        <div><label for="tid">Tournament ID</label><input type="text" id="tid" autocomplete="off" /></div>
+        <div><label for="rid">Round ID</label><input type="text" id="rid" autocomplete="off" /></div>
+        <div><label for="mid">Match ID</label><input type="text" id="mid" autocomplete="off" /></div>
+        <div><label for="setId">Set ID</label><input type="text" id="setId" autocomplete="off" /></div>
+      </div>
+      <div class="links">
+        <div class="link"><strong>Live overlay</strong><input type="text" id="u-live" readonly aria-label="Live overlay link" />
+          <button class="btn sm" data-copy="u-live">Copy</button><a class="btn sm" id="o-live" target="_blank" rel="noopener">Open</a></div>
+        <div class="link"><strong>Control room</strong><input type="text" id="u-admin" readonly aria-label="Control room link" />
+          <button class="btn sm" data-copy="u-admin">Copy</button><a class="btn sm" id="o-admin" target="_blank" rel="noopener">Open</a></div>
+      </div>
+      <p class="hint">Your IDs are saved in this browser only. Keep the control room link private, since it can change match results.</p>
+      <div style="margin-top:16px"><button class="btn sm" id="togglePrev">Show overlay preview</button></div>
+      <div class="preview" id="prev"><div class="frame" id="frame"></div></div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <h2>Going live</h2>
+    <p class="sub">Work through this before each match. Your ticks are remembered on this device.</p>
+    <div class="two">
+      <div class="card"><ul class="steps" id="steps"></ul>
+        <div style="margin-top:12px"><button class="btn sm" id="resetSteps">Clear checklist</button></div></div>
+      <div class="card">
+        <h2 style="font-size:24px">Page status</h2>
+        <p class="sub" style="margin-bottom:14px">Checks that each page is reachable from this site.</p>
+        <ul class="status" id="status"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>XR Devansh · Live ranking system</footer>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var KEYS=['tid','rid','mid','setId'];
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+  /* ---------- sample leaderboard ---------- */
+  var teams=[{n:'Team Alpha',p:34,a:4},{n:'Nova Esports',p:31,a:3},{n:'Zenith',p:27,a:4},{n:'Redline',p:22,a:2},{n:'Ghost Squad',p:18,a:1},{n:'Titan Five',p:15,a:0}];
+  var rowsEl=$('#rows'),H=50,G=10;
+  teams.forEach(function(t){
+    var d=document.createElement('div');d.className='row';t.el=d;rowsEl.appendChild(d);
+  });
+  function draw(bump){
+    var sorted=teams.slice().sort(function(a,b){return b.p-a.p});
+    sorted.forEach(function(t,i){
+      var dots='';for(var k=0;k<4;k++)dots+='<i class="'+(k<t.a?'':'off')+'"></i>';
+      t.el.innerHTML='<span class="pos">'+(i+1)+'</span><span class="name">'+t.n+'</span><span class="alive">'+dots+'</span><span class="pts">'+t.p+'</span>';
+      t.el.style.transform='translateY('+i*(H+G)+'px)';
+      t.el.classList.toggle('bump',t===bump);
+    });
+    var al=teams.filter(function(t){return t.a>0}).length;
+    $('#demoAlive').textContent=al+' teams alive';
+  }
+  draw();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    setInterval(function(){
+      var live=teams.filter(function(t){return t.a>0});
+      var t=live[Math.floor(Math.random()*live.length)];
+      t.p+=1+Math.floor(Math.random()*3);
+      if(Math.random()<.25&&t.a>0)t.a--;
+      draw(t);
+    },2200);
+  }
+
+  /* ---------- link builder ---------- */
+  var saved={};try{saved=JSON.parse(store('xr-ids')||'{}')}catch(e){}
+  var qs=new URLSearchParams(location.search);
+  KEYS.forEach(function(k){$('#'+k).value=qs.get(k)||saved[k]||''});
+  function url(page){
+    var u=new URL(page,location.href);u.search='';
+    KEYS.forEach(function(k){var v=$('#'+k).value.trim();if(v)u.searchParams.set(k,v)});
+    return u.href;
+  }
+  function refresh(){
+    var s={};KEYS.forEach(function(k){s[k]=$('#'+k).value.trim()});store('xr-ids',JSON.stringify(s));
+    var l=url('live_ranking.html'),a=url('admin.html');
+    $('#u-live').value=l;$('#u-admin').value=a;$('#o-live').href=l;$('#o-admin').href=a;
+    if($('#prev').classList.contains('on'))loadPreview();
+  }
+  KEYS.forEach(function(k){$('#'+k).addEventListener('input',refresh)});
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var inp=$('#'+b.dataset.copy),old=b.textContent;
+      function done(){b.textContent='Copied';setTimeout(function(){b.textContent=old},1400)}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(inp.value).then(done,function(){inp.select();document.execCommand('copy');done()})}
+      else{inp.select();document.execCommand('copy');done()}
+    });
+  });
+
+  /* ---------- preview ---------- */
+  function scalePrev(){
+    var f=$('#frame'),i=f.querySelector('iframe');if(i)i.style.transform='scale('+f.clientWidth/1920+')';
+  }
+  function loadPreview(){
+    var f=$('#frame');f.innerHTML='';
+    var i=document.createElement('iframe');i.title='Overlay preview';i.src=url('live_ranking.html');f.appendChild(i);scalePrev();
+  }
+  $('#togglePrev').addEventListener('click',function(){
+    var p=$('#prev'),on=p.classList.toggle('on');
+    this.textContent=on?'Hide overlay preview':'Show overlay preview';
+    if(on)loadPreview();else $('#frame').innerHTML='';
+  });
+  addEventListener('resize',scalePrev);
+
+  /* ---------- checklist ---------- */
+  var steps=[
+    'Open the control room, enter the four IDs and press Load / Connect',
+    'Add an OBS <b>Browser Source</b> and paste the live overlay link',
+    'Set the source to <code>1920</code> × <code>1080</code> and turn on <b>Refresh browser when scene becomes active</b>',
+    'Clear any custom CSS in the OBS source so the page background stays transparent',
+    'Switch <b>Auto-Show Final 4</b> on or off to suit the broadcast',
+    'Test with one knock-out and one kill, then press Reset All Alive/Kills before going live'
+  ];
+  var done={};try{done=JSON.parse(store('xr-steps')||'{}')}catch(e){}
+  var ul=$('#steps');
+  steps.forEach(function(h,i){
+    var li=document.createElement('li');
+    li.innerHTML='<label><input type="checkbox"'+(done[i]?' checked':'')+' /><span>'+h+'</span></label>';
+    li.querySelector('input').addEventListener('change',function(e){done[i]=e.target.checked;store('xr-steps',JSON.stringify(done))});
+    ul.appendChild(li);
+  });
+  $('#resetSteps').addEventListener('click',function(){done={};store('xr-steps','{}');ul.querySelectorAll('input').forEach(function(c){c.checked=false})});
+
+  /* ---------- status ---------- */
+  var pages=[['Live overlay','live_ranking.html'],['Control room','admin.html'],['Firebase config','firebase-config.js']];
+  var st=$('#status');
+  pages.forEach(function(p){
+    var li=document.createElement('li');li.innerHTML='<span>'+p[0]+'</span><span class="dot">checking</span>';st.appendChild(li);
+    var d=li.querySelector('.dot');
+    fetch(p[1],{method:'HEAD',cache:'no-store'}).then(function(r){
+      d.className='dot '+(r.ok?'ok':'bad');d.textContent=r.ok?'online':'missing';
+    }).catch(function(){d.className='dot bad';d.textContent='unreachable'});
+  });
+
+  refresh();
+})();
+</script>
+</body>
 </html>
