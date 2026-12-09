@@ -1,7 +1,6 @@
 // ============================================================
-// FIREBASE CONFIG — fill this in with YOUR Firebase project.
-// Firebase Console → Project Settings → General → Your apps → SDK setup
-// Make sure "Realtime Database" (not just Firestore) is enabled.
+// FIREBASE CONFIG — Connected to your Firebase project.
+// Realtime Database enabled
 // ============================================================
 const firebaseConfig = {
   apiKey: "AIzaSyBhnNm-ctVZ4oYovODd_VQ2vGlRyGBzNWk",
@@ -13,8 +12,11 @@ const firebaseConfig = {
   appId: "1:699291578308:web:2e592a0daef7d0d070be91",
   measurementId: "G-DD3X2FXB78"
 };
+
 // Initialize once, reused by every page that includes this file.
-firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
 const db = firebase.database();
 
 // ---- Data path helper --------------------------------------
@@ -37,9 +39,9 @@ function metaRef(tid, rid, mid, setId) {
 function getUrlIds() {
   const p = new URLSearchParams(window.location.search);
   return {
-    tid: p.get('tid'),
-    rid: p.get('rid'),
-    mid: p.get('mid'),
-    setId: p.get('setId')
+    tid: p.get('tid') || '',
+    rid: p.get('rid') || '',
+    mid: p.get('mid') || '',
+    setId: p.get('setId') || ''
   };
 }
