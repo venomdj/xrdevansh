@@ -189,7 +189,7 @@ h1{ font-family:var(--font-display); font-size:28px; font-weight:700; margin:2px
 .mini-stat b{ font-family:var(--font-display); font-size:22px; display:block; }
 .mini-stat span{ font-family:var(--font-mono); font-size:10px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:.06em; }
 .theme-pick{ display:flex; gap:8px; margin-bottom:8px; }
-.theme-btn{ flex:1; padding:8px 10px; font-size:13px; }
+.theme-btn{ flex:1; padding:8px 4px; font-size:12px; }
 .theme-btn.active{ background:var(--bg-elevated); border-color:var(--accent); color:var(--accent); }
 </style>
 </head>
@@ -270,8 +270,15 @@ h1{ font-family:var(--font-display); font-size:28px; font-weight:700; margin:2px
     <div class="theme-pick">
       <button class="ghost theme-btn active" data-theme="classic">Classic</button>
       <button class="ghost theme-btn" data-theme="pro">Pro (Teal)</button>
+      <button class="ghost theme-btn" data-theme="pmgc">PMGC (Red)</button>
     </div>
-    <p style="font-size:12px; color:var(--ink-dim); margin:0;">Switches the live overlay instantly. WWCD screen is the same in both.</p>
+    <p style="font-size:12px; color:var(--ink-dim); margin:0;">Switches the live overlay instantly. WWCD screen is the same in all themes.</p>
+    <div class="field-label" style="margin-top:14px;">PMGC cut line (rank &middot; label)</div>
+    <div style="display:flex; gap:6px;">
+      <input id="cutLine" type="number" min="0" placeholder="0=off" style="width:62px; text-align:center;">
+      <input id="cutLabel" placeholder="ADVANCED TO GRAND FINALS" style="flex:1; min-width:0;">
+      <button class="ghost" id="cutBtn" style="padding:6px 10px; font-size:12px;">Set</button>
+    </div>
 
     <h3 style="margin-top:22px;">Match Stats</h3>
     <div class="mini-stats">
@@ -363,6 +370,9 @@ function connect() {
       document.getElementById('autoFinal4').checked = Boolean(meta.autoFinal4);
     }
     setThemeBtn(meta.theme || 'classic');
+    const cl = document.getElementById('cutLine'), cb = document.getElementById('cutLabel');
+    if (document.activeElement !== cl) cl.value = meta.cutLine ?? '';
+    if (document.activeElement !== cb) cb.value = meta.cutLabel ?? '';
     if (meta.autoEndMatch !== undefined) {
       document.getElementById('autoEndMatch').checked = Boolean(meta.autoEndMatch);
     }
@@ -477,7 +487,7 @@ function renderTeams() {
           <input data-field="placementPoints" value="${pp}" style="width:60px; text-align:center;">
         </div>
         <div>
-          <div class="field-label">WWCD % (Pro)</div>
+          <div class="field-label">WWCD % (override)</div>
           <input data-field="wwcd" value="${escapeAttr(t.wwcd ?? '')}" placeholder="—" style="width:60px; text-align:center;">
         </div>
         <div>
@@ -646,6 +656,15 @@ document.getElementById('setLabelBtn').onclick = () => {
   flash('Label set');
 };
 
+document.getElementById('cutBtn').onclick = () => {
+  if (!current) { alert('Load a set first.'); return; }
+  const { tid, rid, mid, setId } = current;
+  metaRef(tid, rid, mid, setId).update({
+    cutLine: Math.max(0, Number(document.getElementById('cutLine').value) || 0),
+    cutLabel: document.getElementById('cutLabel').value.trim()
+  });
+  flash('Cut line set');
+};
 function setThemeBtn(v) {
   document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === v));
 }
