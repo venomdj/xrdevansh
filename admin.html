@@ -527,7 +527,7 @@ function onLogoUpload(inp) {
   const spinner = label.querySelector('.logo-spinner');
   spinner.style.display = 'flex';
 
-  resizeImageToDataUrl(file, 64, 64, 0.72)
+  resizeImageToDataUrl(file, 256, 256, 0.82)
     .then(dataUrl => teamsRef(tid, rid, mid, setId).child(key).update({ logo: dataUrl }))
     .then(() => flash('Logo saved'))
     .catch(err => { alert('Logo upload failed: ' + err.message); })
