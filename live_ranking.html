@@ -6,6 +6,7 @@
 <title>Live Ranking Overlay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Rajdhani:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* =====================================================================
    The whole overlay lives on a fixed 1920x1080 canvas that is scaled to
@@ -224,7 +225,8 @@ html,body{
    ===================================================================== */
 :root{ --teal:#0592aa; --teal-lt:#4dbcd1; --navy:#1b2238; --bar-on:#0b0f1a; }
 body:not([data-theme="pro"]) .pro{ display:none !important; }
-body[data-theme="pro"] #stage, body[data-theme="pro"] #final4-bar{ display:none !important; }
+body[data-theme="pro"] #stage, body[data-theme="pro"] #final4-bar,
+body[data-theme="pmgc"] #stage, body[data-theme="pmgc"] #final4-bar{ display:none !important; }
 
 /* ranking table */
 #p-stage{
@@ -293,6 +295,93 @@ body[data-theme="pro"] #stage, body[data-theme="pro"] #final4-bar{ display:none 
 .pe-tag{ position:absolute; left:280px; width:250px; height:46px; background:#fff; color:var(--navy);
   font-size:36px; line-height:49px; text-align:center; letter-spacing:.8px; text-transform:uppercase; }
 .pe-tag.t{ top:-24px; } .pe-tag.b{ bottom:-24px; }
+
+/* =====================================================================
+   THEME 3 : PMGC  (red / black broadcast look)
+   ===================================================================== */
+:root{ --m-red:#d2101d; --m-blk:#0d0d0f; --m-grn:#1fd1a0; --m-knk:#fe3a62; --m-dead:#4a4a4e;
+  --m-font:'Barlow Condensed','Rajdhani','League Gothic',Impact,'Arial Narrow',sans-serif; }
+body:not([data-theme="pmgc"]) .pmgc{ display:none !important; }
+
+/* ranking table */
+#m-stage{
+  position:absolute; right:24px; bottom:24px; width:520px; background:var(--m-blk);
+  transform-origin:bottom right; transform:translateX(0) scale(var(--fit,.6));
+  transition:transform .3s ease, opacity .2s ease; z-index:100;
+  font-family:var(--m-font); font-weight:700; color:#fff; user-select:none;
+}
+#m-stage.hidden{ transform:translateX(130%) scale(var(--fit,.6)); opacity:0; pointer-events:none; }
+.m-grid{ display:grid; grid-template-columns:76px 224px 104px 58px 58px; align-items:center; }
+.m-head{ height:48px; background:#0b0b0d; border-bottom:2px solid #2b2b30; font-size:27px; letter-spacing:.6px; line-height:48px; }
+.m-head div{ text-align:center; } .m-head div:nth-child(2){ text-align:left; padding-left:14px; }
+#m-rows{ position:relative; }
+.m-row{ position:absolute; left:0; right:0; height:62px; box-sizing:border-box; border-bottom:2px solid #2b2b30;
+  background:var(--m-blk); font-size:40px; line-height:1; transition:top .35s ease, opacity .3s ease; will-change:top; }
+.m-rank{ align-self:stretch; display:flex; align-items:center; justify-content:center; background:linear-gradient(90deg,#d2101d,#b80e1a); }
+.m-team{ display:flex; align-items:center; gap:10px; padding-left:12px; padding-right:6px; min-width:0; overflow:hidden; }
+.m-team .team-logo{ width:46px; height:46px; }
+.m-tname{ flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:clip; }
+.m-alive{ display:flex; justify-content:center; align-items:center; gap:4px; }
+.m-bar{ width:11px; height:38px; background:var(--m-grn); display:block; }
+.m-bar.off{ background:var(--m-dead); } .m-bar.kn{ background:var(--m-knk); }
+.m-miss{ font-size:30px; letter-spacing:3px; color:#8a8a90; font-weight:700; }
+.m-pts, .m-elims{ text-align:center; }
+.m-row.out{ opacity:.35; }
+.m-cut{ position:absolute; left:0; right:0; height:40px; box-sizing:border-box; padding:0 22px; display:flex; align-items:center; justify-content:space-between;
+  background:linear-gradient(90deg,#ee6417,#f58220 50%,#ee6417); color:#fff; font-size:26px; letter-spacing:.6px; font-weight:700;
+  transition:top .35s ease; will-change:top; }
+.m-cut .chev{ width:11px; height:11px; border-left:4px solid #fff; border-top:4px solid #fff; transform:rotate(45deg); margin-top:6px; }
+.m-legend{ height:52px; background:#08080a; display:flex; align-items:center; gap:22px; padding:0 14px; font-size:22px; letter-spacing:.4px; }
+.m-legend span{ white-space:nowrap; }
+.m-legend i{ display:inline-block; width:20px; height:20px; margin-right:8px; vertical-align:-3px; }
+.m-legend img{ margin-left:auto; height:28px; width:auto; display:block; }
+
+/* final 4 cards */
+#m-final4{
+  position:absolute; top:70px; left:50%; transform-origin:top center;
+  transform:translateX(-50%) translateY(0) scale(var(--ps,.6));
+  transition:transform .45s cubic-bezier(.16,1,.3,1), opacity .25s ease; z-index:200;
+  font-family:var(--m-font); font-weight:700; color:#fff; user-select:none;
+}
+#m-final4.hidden{ transform:translateX(-50%) translateY(-320px) scale(var(--ps,.6)); opacity:0; pointer-events:none; }
+.m-f4row{ display:flex; gap:16px; }
+.m-card{ width:390px; }
+.m-ch{ position:relative; height:104px; display:flex; overflow:hidden; border-bottom:5px solid #e0101f;
+  background:linear-gradient(100deg,#5a0810 0%,#a50d19 55%,#7d0a13 100%); }
+.m-ch::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:250px;
+  background:linear-gradient(115deg,transparent 58%,rgba(255,80,80,.30) 59%,transparent 62%); }
+.m-id{ position:relative; flex:1; min-width:0; display:flex; align-items:center; gap:14px; padding-left:16px; }
+.m-id img{ width:70px; height:70px; object-fit:contain; display:block; flex-shrink:0; }
+.m-id .init{ width:70px; text-align:center; font-size:60px; color:rgba(255,255,255,.85); flex-shrink:0; }
+.m-nm{ flex:1; min-width:0; overflow:hidden; white-space:nowrap; font-size:60px; line-height:64px; }
+.m-pl{ width:150px; background:#0b0b0d; display:flex; align-items:center; justify-content:center; gap:3px; flex-shrink:0; }
+.hm{ display:block; color:#2fd6a8; } .hm.off{ color:#7a6b6b; } .hm.kn{ color:#fe3a62; }
+.hm svg{ display:block; width:30px; height:26px; }
+.m-w{ position:relative; margin-top:12px; height:58px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 34px 0 46px; background:#0b0b0d; font-size:42px; letter-spacing:.5px; }
+.m-w::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:12px; background:#e0101f; }
+.m-w.lead{ background:#e0101f; } .m-w.lead::before{ display:none; }
+
+/* elimination banner */
+#m-elim{
+  position:absolute; left:50%; bottom:48px; width:880px; height:190px; transform-origin:bottom center;
+  transform:translate(-50%,50px) scale(var(--ps,.6)); opacity:0;
+  transition:transform .5s cubic-bezier(.16,1,.3,1), opacity .35s ease; z-index:300; pointer-events:none;
+  font-family:var(--m-font); font-weight:800; color:#fff; filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));
+}
+#m-elim.show{ opacity:1; transform:translate(-50%,0) scale(var(--ps,.6)); }
+#m-elim > div{ position:absolute; }
+.me-shadow{ left:0; width:68%; bottom:-9px; height:26px; background:#05070a; }
+.me-body{ inset:0; clip-path:polygon(6% 1%,100% 8%,90% 100%,0 94%);
+  background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 65%), linear-gradient(100deg,#3c0107 0%,#8f0612 45%,#cf0a1b 100%); }
+.me-tab{ left:56%; right:1%; top:15px; height:50px; background:#e40b1d; clip-path:polygon(0 0,100% 0,96% 100%,38% 100%);
+  display:flex; align-items:center; justify-content:flex-end; padding-right:70px; font-size:50px; line-height:1; }
+.me-logo{ left:78px; top:24px; width:112px; height:112px; display:flex; align-items:center; justify-content:center; }
+.me-logo img{ width:100%; height:100%; object-fit:contain; display:block; }
+.me-logo .init{ font-size:90px; color:rgba(255,255,255,.9); }
+.me-tname{ left:34px; width:200px; top:140px; text-align:center; font-size:40px; line-height:42px; white-space:nowrap; overflow:hidden; text-transform:uppercase; }
+.me-main{ left:250px; right:70px; top:46px; height:130px; font-size:112px; line-height:130px; white-space:nowrap; overflow:hidden; text-transform:uppercase; }
+.me-lbl{ font-size:.4em; font-weight:700; margin-left:.2em; letter-spacing:.4px; }
 </style>
 </head>
 <body>
@@ -324,6 +413,21 @@ body[data-theme="pro"] #stage, body[data-theme="pro"] #final4-bar{ display:none 
     <div class="pe-name" id="peName" data-fit data-min="40"></div>
     <div class="pe-tag t">ELIMINATED</div>
     <div class="pe-tag b" id="peFin">FINISHES: 0</div>
+  </div>
+
+  <!-- THEME 3 (PMGC): ranking table, final 4 cards, elimination banner -->
+  <div id="m-stage" class="pmgc">
+    <div class="m-head m-grid"><div>RANK</div><div>TEAM</div><div>ALIVE</div><div>PTS</div><div>ELIMS</div></div>
+    <div id="m-rows"></div>
+    <div class="m-legend"><span><i style="background:var(--m-grn)"></i>ALIVE</span><span><i style="background:var(--m-knk)"></i>KNOCKED</span><span><i style="background:var(--m-dead)"></i>ELIMINATED</span><img id="mLegLogo" alt=""></div>
+  </div>
+  <div id="m-final4" class="pmgc hidden"><div class="m-f4row" id="mF4Row"></div></div>
+  <div id="m-elim" class="pmgc">
+    <div class="me-shadow"></div><div class="me-body"></div>
+    <div class="me-tab" id="meRank">#3</div>
+    <div class="me-logo" id="meLogo"></div>
+    <div class="me-tname" id="meTName"></div>
+    <div class="me-main" id="meMain"></div>
   </div>
 
   <!-- 3. WWCD screen -->
@@ -377,12 +481,19 @@ const pRowsEl = document.getElementById('p-rows');
 const pFinal4El = document.getElementById('p-final4');
 const pF4RowEl = document.getElementById('pF4Row');
 const pElimEl = document.getElementById('p-elim');
+const mStageEl = document.getElementById('m-stage');
+const mRowsEl = document.getElementById('m-rows');
+const mFinal4El = document.getElementById('m-final4');
+const mF4RowEl = document.getElementById('mF4Row');
+const mElimEl = document.getElementById('m-elim');
+document.getElementById('mLegLogo').src = document.querySelector('.w-bgmi').src;   // reuse the BGMI logo
+let cutLine = 0, cutLabel = 'ADVANCED TO GRAND FINALS';   // PMGC orange cut line (set from admin)
 
-/* theme: 'classic' (default) or 'pro'. Set from admin (meta.theme); &theme=pro in the URL is only the starting value. */
+/* theme: 'classic' (default), 'pro' or 'pmgc'. Set from admin (meta.theme); &theme=pro in the URL is only the starting value. */
 let theme = 'classic';
 let lastVal = null;
 function applyTheme(v) {
-  theme = (v === 'pro') ? 'pro' : 'classic';
+  theme = (v === 'pro' || v === 'pmgc') ? v : 'classic';
   document.body.dataset.theme = theme;
 }
 applyTheme(new URLSearchParams(location.search).get('theme'));
@@ -460,7 +571,7 @@ const _sc = parseFloat(new URLSearchParams(location.search).get('scale'));
 const PANEL_SCALE = (_sc > 0 && _sc <= 2) ? _sc : 0.6;
 document.documentElement.style.setProperty('--ps', PANEL_SCALE);   // Pro final-4 + elimination popup follow the same &scale=
 function fitStage() {
-  const el = theme === 'pro' ? pStageEl : stageEl;
+  const el = theme === 'pro' ? pStageEl : theme === 'pmgc' ? mStageEl : stageEl;
   const h = el.offsetHeight;
   if (!h) return;
   /* never taller than the canvas, even with a full lobby */
@@ -551,20 +662,97 @@ function renderProFinal4(aliveTeams) {
       <div class="p-info">
         <div class="p-name" data-fit data-min="28">${escapeHtml(t.name)}</div>
         <div class="p-finl">Finishes: ${t.kills}</div>
-        ${t.wwcd !== null ? `<div class="p-wwcd">WWCD: ${t.wwcd}%</div>` : ''}
+        <div class="p-wwcd">WWCD: ${t.wwcdTxt}%</div>
       </div>
     </div>`).join('');
   fitNames(pF4RowEl);
 }
 
-/* elimination popup (queued, 4.5s each) - Pro theme only */
+/* ---------- WWCD % estimate (used when no manual value is set in admin) ----------
+   weight = (players alive, knocked = half)^2 x (1 + 0.1 x kills), shared out over the remaining teams */
+function estimateWwcd(list) {
+  const w = list.map(t => { const p = Math.max(0, t.alive) + 0.5 * Math.max(0, t.knocked || 0); return p * p * (1 + 0.1 * t.kills); });
+  const sum = w.reduce((x, y) => x + y, 0);
+  const m = new Map();
+  list.forEach((t, i) => m.set(t.key, sum ? w[i] / sum * 100 : 100 / list.length));
+  let tot = 0, bigK = null, bigV = -1;
+  m.forEach((v, k) => { const r = Math.round(v * 10) / 10; m.set(k, r); tot += r; if (r > bigV) { bigV = r; bigK = k; } });
+  m.set(bigK, Math.round((m.get(bigK) + 100 - tot) * 10) / 10);
+  return m;
+}
+
+/* ---------- THEME 3 (PMGC) renderers ---------- */
+const M_ROW = 62, M_CUT = 40;
+const HELMET = '<svg viewBox="0 0 30 26"><path fill="currentColor" d="M2 15C2 7.5 7.5 2 15 2s13 5 13 11.5c0 1.6-.5 2.7-1.5 3.5H24c-.8 3.8-4 7-9.3 7C8 24 2 21 2 15z"/><path fill="#000" opacity=".28" d="M17 9h9c.8 1.2 1.2 2.6 1.2 4H17z"/></svg>';
+function pillStates(alive, knocked) {
+  const a = Math.min(4, Math.max(0, alive)), k = Math.min(4 - a, Math.max(0, knocked));
+  const c = [];
+  if (a === 0 && k === 0) { for (let i = 0; i < 4; i++) c.push('off'); return c; }
+  for (let i = 0; i < a; i++) c.push('on');
+  for (let i = 0; i < k; i++) c.push('kn');
+  while (c.length < 4) c.push('off');
+  return c;
+}
+function mRowHtml(t, rank) {
+  const logo = t.logo ? `<img class="team-logo" src="${t.logo}" alt="">` : `<span class="team-logo blank"></span>`;
+  const bars = pillStates(t.alive, t.knocked || 0).map(x => `<i class="m-bar ${x}"></i>`).join('');
+  return `
+    <span class="m-rank">${rank}</span>
+    <span class="m-team">${logo}<span class="m-tname" data-fit data-min="22">${escapeHtml(t.name)}</span></span>
+    <span class="m-alive">${t.miss ? '<b class="m-miss">MISS</b>' : bars}</span>
+    <span class="m-pts">${t.total}</span>
+    <span class="m-elims">${t.kills}</span>`;
+}
+/* all teams ranked by points (like the reference); out teams fade; optional orange cut line under rank N */
+function renderMRank(teams) {
+  const items = [];
+  teams.forEach((t, i) => {
+    items.push({ t, i });
+    if (cutLine > 0 && i + 1 === cutLine && cutLine < teams.length) items.push({ cut: true });
+  });
+  const seen = new Set(); let y = 0;
+  items.forEach(it => {
+    const key = it.cut ? '__cut' : it.t.key;
+    seen.add(key);
+    let el = mRowsEl.querySelector(`[data-key="${key}"]`);
+    if (!el) { el = document.createElement('div'); el.dataset.key = key; mRowsEl.appendChild(el); }
+    el.style.top = y + 'px';
+    if (it.cut) {
+      el.className = 'm-cut';
+      el.innerHTML = `<i class="chev"></i><span>${escapeHtml(cutLabel)}</span><i class="chev"></i>`;
+      y += M_CUT;
+    } else {
+      el.className = 'm-row m-grid' + (isOut(it.t) ? ' out' : '');
+      el.innerHTML = mRowHtml(it.t, it.i + 1);
+      y += M_ROW;
+    }
+  });
+  mRowsEl.style.height = y + 'px';
+  mRowsEl.querySelectorAll('.m-row, .m-cut').forEach(el => { if (!seen.has(el.dataset.key)) el.remove(); });
+  fitNames(mRowsEl);
+  fitStage();
+}
+function renderMFinal4(aliveTeams) {
+  let lead = aliveTeams[0];
+  aliveTeams.forEach(t => { if (t.wwcdNum > lead.wwcdNum) lead = t; });
+  mF4RowEl.innerHTML = aliveTeams.map(t => `
+    <div class="m-card">
+      <div class="m-ch">
+        <div class="m-id">
+          ${t.logo ? `<img src="${t.logo}" alt="">` : `<span class="init">${escapeHtml((t.name || '?').trim().charAt(0).toUpperCase())}</span>`}
+          <span class="m-nm" data-fit data-min="30">${escapeHtml(t.name)}</span>
+        </div>
+        <div class="m-pl">${pillStates(t.alive, t.knocked || 0).map(x => `<span class="hm ${x}">${HELMET}</span>`).join('')}</div>
+      </div>
+      <div class="m-w${t === lead ? ' lead' : ''}"><span>WWCD</span><span>${t.wwcdTxt}%</span></div>
+    </div>`).join('');
+  fitNames(mF4RowEl);
+}
+
+/* elimination popup (queued, 4.5s each) - Pro and PMGC themes */
 let elimQueue = [], elimBusy = false, prevOut = null;
-function clearElim() { elimQueue.length = 0; pElimEl.classList.remove('show'); }
-function runElim() {
-  if (elimBusy || !elimQueue.length) return;
-  if (winnerShown || theme !== 'pro') { elimQueue.length = 0; return; }
-  const t = elimQueue.shift();
-  elimBusy = true;
+function clearElim() { elimQueue.length = 0; pElimEl.classList.remove('show'); mElimEl.classList.remove('show'); }
+function fillPElim(t) {
   document.getElementById('peLogo').innerHTML = t.logo
     ? `<img src="${t.logo}" alt="">`
     : `<span class="init">${escapeHtml((t.name || '?').trim().charAt(0).toUpperCase())}</span>`;
@@ -572,9 +760,28 @@ function runElim() {
   nameEl.textContent = t.name;
   document.getElementById('peFin').textContent = 'FINISHES: ' + t.kills;
   fitText(nameEl, 40);
-  pElimEl.classList.add('show');
+}
+function fillMElim(t) {
+  document.getElementById('meLogo').innerHTML = t.logo
+    ? `<img src="${t.logo}" alt="">`
+    : `<span class="init">${escapeHtml((t.name || '?').trim().charAt(0).toUpperCase())}</span>`;
+  const tn = document.getElementById('meTName');
+  tn.textContent = t.name; fitText(tn, 22);
+  document.getElementById('meRank').textContent = '#' + t.place;
+  const main = document.getElementById('meMain');
+  main.innerHTML = `<b>${t.kills} ${t.kills === 1 ? 'ELIM' : 'ELIMS'}</b><span class="me-lbl">ELIMINATED</span>`;
+  fitText(main, 50);
+}
+function runElim() {
+  if (elimBusy || !elimQueue.length) return;
+  if (winnerShown || theme === 'classic') { elimQueue.length = 0; return; }
+  const t = elimQueue.shift();
+  const el = theme === 'pmgc' ? mElimEl : pElimEl;
+  elimBusy = true;
+  if (theme === 'pmgc') fillMElim(t); else fillPElim(t);
+  el.classList.add('show');
   setTimeout(() => {
-    pElimEl.classList.remove('show');
+    el.classList.remove('show');
     setTimeout(() => { elimBusy = false; runElim(); }, 550);
   }, 4500);
 }
@@ -638,6 +845,7 @@ function hideWinnerScreen() {
 
 function showEmpty(msg) {
   pStageEl.classList.add('hidden');
+  mStageEl.classList.add('hidden');
   rowsEl.querySelectorAll('.row').forEach(el => el.remove());
   rowsEl.style.height = 'auto';
   emptyMsg.textContent = msg;
@@ -654,6 +862,8 @@ if (!tid || !rid || !mid || !setId) {
     const meta = snap.val() || {};
     if (meta.autoFinal4 !== undefined) autoFinal4Enabled = Boolean(meta.autoFinal4);
     if (meta.theme !== undefined) applyTheme(meta.theme);
+    cutLine = Math.max(0, Number(meta.cutLine) || 0);
+    cutLabel = String(meta.cutLabel || '').trim().toUpperCase() || 'ADVANCED TO GRAND FINALS';
     if (lastVal) render();
   });
 
@@ -684,50 +894,44 @@ if (!tid || !rid || !mid || !setId) {
     const rankOf = new Map(teams.map((t, i) => [t.key, i + 1]));
     const aliveTeams = teams.filter(t => t.isAlive);
 
-    /* Pro theme: pop an ELIMINATED card when a team goes from in -> out (never on first load) */
+    /* Pro / PMGC: pop an ELIMINATED card when a team goes from in -> out (never on first load) */
     const nowOut = {};
     teams.forEach(t => { nowOut[t.key] = isOut(t); });
-    if (prevOut) teams.forEach(t => { if (nowOut[t.key] && prevOut[t.key] === false && !t.miss) elimQueue.push(t); });
+    const stillIn = teams.filter(t => !nowOut[t.key]).length;
+    if (prevOut) teams.forEach(t => {
+      if (nowOut[t.key] && prevOut[t.key] === false && !t.miss) elimQueue.push(Object.assign({}, t, { place: stillIn + 1 }));
+    });
     prevOut = nowOut;
+
+    const hideHud = () => [stageEl, final4BarEl, pStageEl, pFinal4El, mStageEl, mFinal4El].forEach(e => e.classList.add('hidden'));
 
     // 1. EXACTLY 1 TEAM ALIVE -> WWCD SCREEN
     if (aliveTeams.length === 1 && teams.length > 1) {
-      stageEl.classList.add('hidden');
-      final4BarEl.classList.add('hidden');
-      pStageEl.classList.add('hidden');
-      pFinal4El.classList.add('hidden');
+      hideHud();
       clearElim();
       triggerWinnerScreen(aliveTeams[0], 1, teams.length);   // the match winner is always #1
     }
     // 2. 2 TO 4 TEAMS ALIVE -> FINAL 4 BAR
     else if (autoFinal4Enabled && aliveTeams.length <= 4 && aliveTeams.length > 1) {
       hideWinnerScreen();
-      stageEl.classList.add('hidden');
-      pStageEl.classList.add('hidden');
-      if (theme === 'pro') {
-        final4BarEl.classList.add('hidden');
-        pFinal4El.classList.remove('hidden');
-        renderProFinal4(aliveTeams);
-      } else {
-        pFinal4El.classList.add('hidden');
-        final4BarEl.classList.remove('hidden');
-        renderFinal4HUD(aliveTeams, rankOf);
-      }
+      hideHud();
+      /* WWCD %: manual value from admin if set, otherwise an automatic estimate */
+      const est = estimateWwcd(aliveTeams);
+      aliveTeams.forEach(t => {
+        t.wwcdNum = t.wwcd !== null ? t.wwcd : est.get(t.key);
+        t.wwcdTxt = t.wwcdNum.toFixed(1);
+      });
+      if (theme === 'pro') { pFinal4El.classList.remove('hidden'); renderProFinal4(aliveTeams); }
+      else if (theme === 'pmgc') { mFinal4El.classList.remove('hidden'); renderMFinal4(aliveTeams); }
+      else { final4BarEl.classList.remove('hidden'); renderFinal4HUD(aliveTeams, rankOf); }
     }
     // 3. MORE THAN 4 TEAMS ALIVE -> FULL RANKING PANEL
     else {
       hideWinnerScreen();
-      final4BarEl.classList.add('hidden');
-      pFinal4El.classList.add('hidden');
-      if (theme === 'pro') {
-        stageEl.classList.add('hidden');
-        pStageEl.classList.remove('hidden');
-        renderProRank(teams);
-      } else {
-        pStageEl.classList.add('hidden');
-        stageEl.classList.remove('hidden');
-        renderSidebar(teams);
-      }
+      hideHud();
+      if (theme === 'pro') { pStageEl.classList.remove('hidden'); renderProRank(teams); }
+      else if (theme === 'pmgc') { mStageEl.classList.remove('hidden'); renderMRank(teams); }
+      else { stageEl.classList.remove('hidden'); renderSidebar(teams); }
     }
     runElim();
   }
